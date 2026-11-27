@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tesla sign-in code</title>
+<style>
+  body{font-family:system-ui,sans-serif;background:#dcd1bf;color:#2e2a30;display:grid;place-items:center;min-height:100vh;margin:0;padding:20px;box-sizing:border-box}
+  .card{background:#fffcf6;border-radius:14px;padding:24px;max-width:720px;width:100%;box-shadow:0 4px 18px rgba(110,85,50,.15)}
+  h1{font-size:20px;margin:0 0 12px}
+  code{display:block;background:#f4ebdc;border-radius:8px;padding:12px;word-break:break-all;font-size:14px;margin:8px 0 14px}
+  button{background:#b08d57;color:#fff;border:0;border-radius:8px;padding:10px 16px;font-weight:700;font-size:15px}
+  .err{color:#b4472f}
+</style>
+</head>
+<body>
+<div class="card" id="out"></div>
+<script>
+  // Shows the one-time code Tesla sends back after sign-in. Nothing is stored or sent anywhere from this page.
+  const q = new URLSearchParams(location.search), code = q.get('code'), out = document.getElementById('out');
+  if (!code) {
+    out.innerHTML = '<h1 class="err">No code received</h1><p>' + (q.get('error_description') || q.get('error') || 'Start again from the server\'s login link.') + '</p>';
+  } else {
+    const cmd = 'cd ~/family-dashboard && docker compose exec dashboard node tesla-setup.js code ' + code;
+    out.innerHTML = '<h1>Tesla sign-in worked</h1><p>Run this on the server (the code expires in a few minutes):</p><code id="c"></code><button id="b">Copy command</button>';
+    document.getElementById('c').textContent = cmd;
+    document.getElementById('b').onclick = () => navigator.clipboard.writeText(cmd).then(() => document.getElementById('b').textContent = 'Copied');
+  }
+</script>
+</body>
+</html>
